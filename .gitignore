@@ -1,0 +1,2 @@
+# Ignore the nested git repository created by the test runner
+test_repo/

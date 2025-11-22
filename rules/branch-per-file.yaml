@@ -1,0 +1,27 @@
+# rules/branch-per-file.yaml
+# Formal definition of the BranchPerFile rule in Σ-Calculus v0.2.
+
+rule: BranchPerFile
+input:
+  - File
+output:
+  - Branch
+transform:
+  # Creates a branch name like "file/src-main-ts"
+  name: concat("file/", normalize(File.path))
+  # The head of the branch is a new commit
+  head:
+    # This defines the Commit signature instance inline
+    sig: Commit
+    parent: null # This will be a root commit
+    tree: 
+      # The expression language uses a map syntax for the tree
+      # The key is the file path, and the value is the result of the storeBlob operator
+      expression: "Map.from([[File.path, storeBlob(File.content)]])"
+    meta:
+      created_by: "BranchPerFile"
+      rule_version: "0.2"
+constraints:
+  # The runtime must ensure this constraint is met.
+  # If a branch for this file path already exists, the rule application might fail or be modified.
+  - unique_by: File.path
